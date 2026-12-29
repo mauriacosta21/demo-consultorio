@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consultorio Ejemplo · Turnos online</title>
+<style>
+:root{--c:#0f6e6a;--o:#0b2f33;--f:#f3f8f7;--a:#ffb454}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:16px/1.55 system-ui,sans-serif;color:var(--o);background:#fff}
+.demo{background:var(--a);text-align:center;font-size:13px;padding:6px 12px}
+.w{max-width:960px;margin:auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-weight:700}
+.btn{display:inline-block;background:var(--c);color:#fff;border:0;border-radius:999px;padding:12px 22px;font:600 15px system-ui;text-decoration:none;cursor:pointer}
+header{background:var(--f);padding-bottom:56px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;max-width:14ch;margin:36px 0 16px}
+header p{max-width:46ch;margin-bottom:24px}
+section{padding:48px 0}
+h2{margin-bottom:20px}
+.g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{border:1px solid #d8e6e4;border-radius:16px;padding:20px}
+.days,.hours{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 20px}
+.chip{border:1px solid #b9d4d1;background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer;font:inherit;color:inherit}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.chip:disabled{opacity:.35;text-decoration:line-through;cursor:default}
+label{display:block;font-weight:600;margin-top:12px}
+input,select{width:100%;padding:12px;border:1px solid #b9d4d1;border-radius:10px;font:inherit;margin-top:4px}
+form{max-width:520px}
+#msg{margin-top:14px;font-weight:600;color:#a3341f}
+.bubble{background:#dcf8c6;border-radius:14px 14px 4px 14px;padding:12px 16px;max-width:420px}
+footer{background:var(--o);color:#cfe3e1;padding:28px 0;font-size:14px}
+</style>
+</head>
+<body>
+<div class="demo">Página de demostración: negocio, datos y horarios son inventados.</div>
+<header><div class="w">
+<nav><span>Consultorio Ejemplo</span><a class="btn" href="#turnos">Pedir turno</a></nav>
+<h1>Tu turno en menos de un minuto</h1>
+<p>Elegí el día y el horario desde el celular, sin llamadas ni esperas. Atención odontológica en Córdoba capital.</p>
+<a class="btn" href="#turnos">Ver horarios disponibles</a>
+</div></header>
+<main class="w">
+<section><h2>Servicios</h2><div class="g">
+<div class="card"><h3>Control y limpieza</h3><p>Revisión completa y prevención.</p></div>
+<div class="card"><h3>Ortodoncia</h3><p>Brackets y alineadores para chicos y adultos.</p></div>
+<div class="card"><h3>Urgencias</h3><p>Atención en el día por dolor o golpes.</p></div>
+</div></section>
+<section id="turnos"><h2>Pedí tu turno</h2>
+<form id="f">
+<label for="s">Servicio</label>
+<select id="s"><option>Control y limpieza</option><option>Ortodoncia</option><option>Urgencia</option></select>
+<label>Día</label><div class="days" id="days"></div>
+<label>Horario</label><div class="hours" id="hours"></div>
+<label for="n">Nombre y apellido</label><input id="n" autocomplete="name">
+<p style="margin-top:18px"><button class="btn">Confirmar por WhatsApp</button></p>
+<p id="msg" role="alert"></p>
+</form></section>
+<section><h2>Y después, recordatorio automático</h2>
+<p style="margin-bottom:14px">Así puede ver el paciente el aviso del día anterior (ejemplo):</p>
+<div class="bubble">Hola Ana, te recordamos tu turno de mañana a las 10:30. Respondé 1 para confirmar o 2 para reprogramar.</div></section>
+</main>
+<footer><div class="w">Demo de landing con turnos · Desarrollado por Mauri · Córdoba</div></footer>
+<script>
+const WHATSAPP = ""; // número del negocio, ej. 5493510000000. Vacío: WhatsApp pide elegir el chat.
+let day, hour;
+const $ = id => document.getElementById(id);
+function chip(box, text, off, pick) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = text; b.disabled = off;
+  b.setAttribute("aria-pressed", "false");
+  b.onclick = () => { [...box.children].forEach(c => c.setAttribute("aria-pressed", c === b)); pick(); };
+  box.append(b);
+}
+const d = new Date();
+for (let n = 0; n < 5;) {
+  d.setDate(d.getDate() + 1);
+  if (d.getDay() % 6 === 0) continue;
+  const t = d.toLocaleDateString("es-AR", {weekday: "short", day: "numeric", month: "numeric"});
+  chip($("days"), t, false, () => day = t); n++;
+}
+["09:00","09:45","10:30","11:15","16:00","16:45","17:30"].forEach((t, i) =>
+  chip($("hours"), t, i === 1 || i === 4, () => hour = t));
+$("f").onsubmit = e => {
+  e.preventDefault();
+  const name = $("n").value.trim();
+  if (!day || !hour || !name) { $("msg").textContent = "Elegí día y horario, y escribí tu nombre."; return; }
+  $("msg").textContent = "";
+  const text = `Hola, soy ${name}. Quiero un turno de ${$("s").value} el ${day} a las ${hour}.`;
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, "_blank");
+};
+</script>
+</body>
+</html>
